@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Prediction App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 2px solid #e1e8ed;
+        }
+
+        .result-section.success {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .result-section.error {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .prediction-result {
+            text-align: center;
+        }
+
+        .prediction-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .confidence-interval {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .input-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .input-summary h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .input-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #f44336;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .model-info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .model-info h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .model-info p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .prediction-value {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Sales Prediction App</h1>
+            <p>Predict sales based on advertising spend using Machine Learning</p>
+        </div>
+        
+        <div class="content">
+            <div class="model-info">
+                <h3>🤖 About the Model</h3>
+                <p>This Linear Regression model predicts sales based on advertising expenses across different channels. 
+                   Enter your advertising spend values below to get an estimated sales prediction.</p>
+            </div>
+
+            <form id="predictionForm" class="form-section">
+                <h2>💰 Enter Advertising Spend</h2>
+                {% for feature in features %}
+                <div class="input-group">
+                    <label for="{{ feature }}">{{ feature }} ($)</label>
+                    <input type="number" 
+                           id="{{ feature }}" 
+                           name="{{ feature }}" 
+                           step="0.01" 
+                           min="0" 
+                           required
+                           placeholder="Enter {{ feature.lower() }} advertising spend">
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn" id="predictBtn">
+                    🔮 Predict Sales
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Making prediction...</p>
+            </div>
+
+            <div id="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('predictBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Show loading state
+            btn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            try {
+                const formData = new FormData(this);
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.innerHTML = `
+                        <div class="result-section success">
+                            <div class="prediction-result">
+                                <h2>🎯 Predicted Sales</h2>
+                                <div class="prediction-value">$${data.prediction.toLocaleString()}</div>
+                                <div class="confidence-interval">
+                                    Confidence Range: $${data.confidence_lower.toLocaleString()} - $${data.confidence_upper.toLocaleString()}
+                                </div>
+                                
+                                <div class="input-summary">
+                                    <h3>📋 Your Input Values:</h3>
+                                    ${Object.entries(data.input_values).map(([key, value]) => `
+                                        <div class="input-item">
+                                            <span>${key}:</span>
+                                            <span>$${parseFloat(value).toLocaleString()}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="result-section error">
+                            <div class="error-message">
+                                ❌ Error: ${data.error}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                result.style.display = 'block';
+                result.scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="result-section error">
+                        <div class="error-message">
+                            ❌ Error: Failed to make prediction. Please try again.
+                        </div>
+                    </div>
+                `;
+                result.style.display = 'block';
+            } finally {
+                // Hide loading state
+                loading.style.display = 'none';
+                btn.disabled = false;
+            }
+        });
+
+        // Add input validation and formatting
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value < 0) {
+                    this.value = 0;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
